@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자료 서가</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+
+<style>
+  :root{
+    --parchment:#F5EFE1;
+    --card-bg:#FFFDF8;
+    --card-border:#DCD0B8;
+    --ink-navy:#1B2A4A;
+    --work-color:#8B5E3C;
+    --personal-color:#A6432C;
+    --image-color:#2F5233;
+    --brass:#C9A24B;
+    --font-serif:'Noto Serif KR', serif;
+    --font-sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+  }
+
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink-navy);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* ---------- focus ---------- */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible{
+    outline:3px solid var(--brass);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+
+  /* ---------- top nav ---------- */
+  .topnav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--card-bg);
+    border-top:3px solid var(--brass);
+    border-bottom:2px solid var(--ink-navy);
+    box-shadow:0 4px 14px rgba(27,42,74,0.12);
+    padding:16px 0 14px;
+  }
+
+  .nav-label{
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    font-weight:600;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 20px 10px;
+    max-width:1060px;
+    margin-left:auto;
+    margin-right:auto;
+    padding:0 20px;
+  }
+
+  .pills{
+    list-style:none;
+    display:flex;
+    gap:10px;
+    margin:0 auto;
+    max-width:1100px;
+    padding:0 20px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .pills::-webkit-scrollbar{ height:6px; }
+  .pills::-webkit-scrollbar-thumb{ background:var(--card-border); border-radius:3px; }
+
+  .pill{
+    flex:0 0 auto;
+    font-family:var(--font-sans);
+    font-weight:600;
+    font-size:0.92rem;
+    padding:9px 20px;
+    border-radius:999px;
+    border:1.5px solid var(--card-border);
+    background:var(--card-bg);
+    color:var(--ink-navy);
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+    white-space:nowrap;
+  }
+  .pill:hover{ border-color:var(--brass); transform:translateY(-1px); }
+  .pill.active{
+    background:var(--ink-navy);
+    border-color:var(--ink-navy);
+    color:#F5EFE1;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .pill{ transition:none; }
+    .pill:hover{ transform:none; }
+  }
+
+  .search-row{
+    max-width:1100px;
+    margin:12px auto 0;
+    padding:0 20px;
+  }
+  .search-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--parchment);
+    border:1.5px solid var(--card-border);
+    border-radius:999px;
+    padding:9px 16px;
+    max-width:420px;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .search-box:focus-within{
+    border-color:var(--brass);
+    box-shadow:0 0 0 3px rgba(201,162,75,0.22);
+  }
+  .search-icon{
+    flex-shrink:0;
+    width:16px;
+    height:16px;
+    color:var(--ink-navy);
+    opacity:0.6;
+  }
+  .search-box input[type="search"]{
+    flex:1;
+    min-width:0;
+    border:none;
+    background:transparent;
+    outline:none;
+    font-family:var(--font-sans);
+    font-size:0.9rem;
+    color:var(--ink-navy);
+  }
+  .search-box input[type="search"]::placeholder{ color:#9A927C; }
+  .search-box input[type="search"]::-webkit-search-cancel-button{ display:none; }
+  .search-clear{
+    flex-shrink:0;
+    border:none;
+    background:var(--card-border);
+    color:var(--ink-navy);
+    width:20px;
+    height:20px;
+    line-height:1;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:0.85rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .search-clear:hover{ background:var(--brass); color:#fff; }
+  .search-clear[hidden]{ display:none; }
+
+  .no-results{
+    display:none;
+    text-align:center;
+    font-family:var(--font-mono);
+    font-size:0.9rem;
+    color:#9A927C;
+    padding:40px 20px;
+  }
+  .no-results.visible{ display:block; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    width:100%;
+    min-height:340px;
+    display:flex;
+    align-items:flex-end;
+    background-image:
+      linear-gradient(180deg, rgba(15,17,26,0.35) 0%, rgba(15,17,26,0.55) 55%, rgba(15,17,26,0.88) 100%),
+      url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1800&q=80');
+    background-size:cover;
+    background-position:center;
+    color:#fff;
+  }
+  .hero-inner{
+    padding:56px 24px 40px;
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-mono);
+    letter-spacing:0.3em;
+    font-size:0.72rem;
+    color:var(--brass);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  .hero h1{
+    font-family:var(--font-serif);
+    font-weight:900;
+    font-size:clamp(2.2rem, 5vw, 3.6rem);
+    margin:0 0 10px;
+    color:#fff;
+    text-shadow:0 2px 18px rgba(0,0,0,0.4);
+  }
+  .hero p{
+    font-size:1rem;
+    color:#EDE6D6;
+    max-width:520px;
+    margin:0;
+    line-height:1.6;
+  }
+
+  /* ---------- main / category sections ---------- */
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:36px 20px 80px;
+  }
+
+  .category{
+    margin-bottom:56px;
+  }
+  .category[hidden]{ display:none; }
+
+  .category.fade-in{
+    animation:fadeIn .45s ease both;
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .category.fade-in{ animation:none; }
+  }
+
+  .category-header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-bottom:2px solid var(--ink-navy);
+    padding-bottom:10px;
+    margin-bottom:24px;
+  }
+  .call-number{
+    font-family:var(--font-mono);
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--ink-navy);
+    border:1.5px solid var(--brass);
+    background:#FFFCF3;
+    padding:4px 10px;
+    border-radius:3px;
+    letter-spacing:0.05em;
+  }
+  .category-header h2{
+    font-family:var(--font-serif);
+    font-weight:900;
+    font-size:1.7rem;
+    margin:0;
+    color:var(--ink-navy);
+  }
+
+  .subcategory{ margin-bottom:30px; }
+  .subcategory:last-child{ margin-bottom:0; }
+  .subcategory h3{
+    font-family:var(--font-sans);
+    font-weight:700;
+    font-size:1rem;
+    color:var(--ink-navy);
+    margin:0 0 14px;
+    padding-left:12px;
+    border-left:4px solid var(--accent, var(--brass));
+  }
+
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:16px;
+  }
+
+  /* accent color scoping per top-level category */
+  .category[data-category="work"]{ --accent:var(--work-color); }
+  .category[data-category="personal"]{ --accent:var(--personal-color); }
+  .category[data-category="images"]{ --accent:var(--image-color); }
+
+  /* ---------- index card ---------- */
+  .card{
+    position:relative;
+    display:block;
+    background:var(--card-bg);
+    border:1.5px solid var(--card-border);
+    border-radius:6px;
+    padding:22px 18px 18px;
+    box-shadow:0 1px 3px rgba(27,42,74,0.08);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover, .card:focus-visible{
+    transform:translateY(-4px);
+    box-shadow:0 10px 22px rgba(27,42,74,0.16);
+    border-color:var(--accent, var(--brass));
+  }
+  .card[hidden]{ display:none; }
+  @media (prefers-reduced-motion: reduce){
+    .card{ transition:none; }
+    .card:hover{ transform:none; }
+  }
+
+  .card.just-added{ animation:justAdded 1.6s ease; }
+  @keyframes justAdded{
+    0%{ box-shadow:0 0 0 4px rgba(201,162,75,0.55); }
+    100%{ box-shadow:0 1px 3px rgba(27,42,74,0.08); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card.just-added{ animation:none; }
+  }
+
+  .card-delete{
+    position:absolute;
+    top:6px;
+    right:6px;
+    width:22px;
+    height:22px;
+    border:1px solid var(--card-border);
+    border-radius:50%;
+    background:var(--card-bg);
+    color:var(--ink-navy);
+    font-size:0.95rem;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    padding:0;
+    opacity:0.45;
+    transition:opacity .15s ease, background .15s ease, color .15s ease;
+    z-index:2;
+  }
+  .card:hover .card-delete,
+  .card-delete:hover,
+  .card-delete:focus-visible{
+    opacity:1;
+  }
+  .card-delete:hover,
+  .card-delete:focus-visible{
+    background:var(--personal-color);
+    color:#fff;
+    border-color:var(--personal-color);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card-delete{ transition:none; }
+  }
+
+  .card-holes{
+    position:absolute;
+    top:9px;
+    left:0;
+    right:0;
+    display:flex;
+    justify-content:center;
+    gap:26px;
+  }
+  .card-holes span{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--parchment);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,0.25);
+  }
+
+  .card-body{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:8px;
+  }
+
+  .favicon{
+    width:30px;
+    height:30px;
+    border-radius:6px;
+    flex-shrink:0;
+    background:#fff;
+    border:1px solid var(--card-border);
+    object-fit:contain;
+    padding:3px;
+  }
+
+  .card-text{
+    min-width:0;
+    flex:1;
+  }
+  .site-name{
+    font-family:var(--font-serif);
+    font-weight:700;
+    font-size:1rem;
+    color:var(--ink-navy);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .site-url{
+    font-family:var(--font-mono);
+    font-size:0.74rem;
+    color:#7A7360;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-top:2px;
+  }
+
+  .arrow{
+    flex-shrink:0;
+    font-size:1.1rem;
+    color:var(--accent, var(--brass));
+    opacity:0;
+    transform:translateX(-4px);
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .card:hover .arrow, .card:focus-visible .arrow{
+    opacity:1;
+    transform:translateX(0);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .arrow{ transition:none; }
+  }
+
+  footer{
+    text-align:center;
+    padding:28px 20px 40px;
+    font-size:0.8rem;
+    color:#9A927C;
+    font-family:var(--font-mono);
+  }
+
+  /* ---------- add-site FAB ---------- */
+  .fab{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    z-index:60;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 20px 0 18px;
+    height:52px;
+    border:none;
+    border-radius:999px;
+    background:var(--ink-navy);
+    color:#F5EFE1;
+    font-family:var(--font-sans);
+    font-weight:700;
+    font-size:0.92rem;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(27,42,74,0.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .fab:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(27,42,74,0.42); }
+  .fab-icon{
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:var(--brass);
+    color:var(--ink-navy);
+    font-size:1.2rem;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .fab{ transition:none; }
+    .fab:hover{ transform:none; }
+  }
+  @media (max-width:560px){
+    .fab span.fab-label{ display:none; }
+    .fab{ padding:0; width:52px; justify-content:center; }
+  }
+
+  /* ---------- add-site modal ---------- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(27,42,74,0.55);
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .modal-overlay[hidden]{ display:none; }
+  .modal-overlay:not([hidden]){ display:flex; }
+
+  .modal{
+    width:100%;
+    max-width:440px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--card-bg);
+    border-radius:10px;
+    border-top:4px solid var(--brass);
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    padding:26px 26px 22px;
+    position:relative;
+  }
+  .modal-close{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:28px;
+    height:28px;
+    border:none;
+    background:transparent;
+    color:var(--ink-navy);
+    font-size:1.3rem;
+    line-height:1;
+    cursor:pointer;
+    border-radius:50%;
+  }
+  .modal-close:hover{ background:var(--parchment); }
+  .modal h2{
+    font-family:var(--font-serif);
+    font-weight:900;
+    font-size:1.35rem;
+    margin:0 0 18px;
+    color:var(--ink-navy);
+    padding-right:24px;
+  }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block;
+    font-family:var(--font-sans);
+    font-weight:600;
+    font-size:0.82rem;
+    color:var(--ink-navy);
+    margin-bottom:6px;
+  }
+  .field input,
+  .field select{
+    width:100%;
+    font-family:var(--font-sans);
+    font-size:0.92rem;
+    color:var(--ink-navy);
+    background:var(--parchment);
+    border:1.5px solid var(--card-border);
+    border-radius:6px;
+    padding:9px 12px;
+  }
+  .field input:focus,
+  .field select:focus{ border-color:var(--brass); }
+  .field-hint{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    color:#9A927C;
+    margin-top:5px;
+  }
+
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:22px;
+  }
+  .btn{
+    font-family:var(--font-sans);
+    font-weight:700;
+    font-size:0.88rem;
+    padding:10px 18px;
+    border-radius:999px;
+    border:1.5px solid var(--card-border);
+    background:var(--card-bg);
+    color:var(--ink-navy);
+    cursor:pointer;
+  }
+  .btn:hover{ border-color:var(--brass); }
+  .btn-primary{
+    background:var(--ink-navy);
+    border-color:var(--ink-navy);
+    color:#F5EFE1;
+  }
+  .btn-primary:hover{ background:#243768; }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Personal Archive</p>
+    <h1>자료 서가</h1>
+    <p>업무, 개인 관심사, 이미지 자료까지 — 자주 찾는 링크를 서가에 정리해 두었습니다.</p>
+  </div>
+</section>
+
+<header class="topnav">
+  <p class="nav-label">서가 구역 선택</p>
+  <ul class="pills" role="tablist" aria-label="카테고리 필터">
+    <li><button type="button" class="pill active" data-filter="all" aria-pressed="true">전체</button></li>
+    <li><button type="button" class="pill" data-filter="work" aria-pressed="false">업무</button></li>
+    <li><button type="button" class="pill" data-filter="personal" aria-pressed="false">개인</button></li>
+    <li><button type="button" class="pill" data-filter="images" aria-pressed="false">이미지 사이트 모음</button></li>
+  </ul>
+
+  <div class="search-row">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="siteSearch" placeholder="사이트 이름 또는 주소 검색" aria-label="사이트 검색">
+      <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>×</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <p class="no-results" id="noResults">검색 결과가 없습니다. 다른 검색어를 시도해보세요.</p>
+
+  <section class="category" data-category="work" id="cat-work">
+    <div class="category-header">
+      <span class="call-number">000</span>
+      <h2>업무</h2>
+    </div>
+
+    <div class="subcategory" data-subcat-id="work-job">
+      <h3>취업/이직</h3>
+      <div class="card-grid">
+        <a class="card" href="https://www.jobkorea.co.kr/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=jobkorea.co.kr&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">잡코리아</div>
+              <div class="site-url">jobkorea.co.kr</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+        <a class="card" href="https://www.saramin.co.kr/zf_user/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=saramin.co.kr&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">사람인</div>
+              <div class="site-url">saramin.co.kr</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+        <a class="card" href="https://www.incruit.com/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=incruit.com&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">인크루트</div>
+              <div class="site-url">incruit.com</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="subcategory" data-subcat-id="work-ai">
+      <h3>AI 개발 관련</h3>
+      <div class="card-grid">
+        <a class="card" href="https://www.aihub.or.kr/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=aihub.or.kr&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">AI-Hub</div>
+              <div class="site-url">aihub.or.kr</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+        <a class="card" href="https://www.aitimes.com/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=aitimes.com&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">AI TIMES</div>
+              <div class="site-url">aitimes.com</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+        <a class="card" href="https://www.gpters.org/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=gpters.org&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">지피터스</div>
+              <div class="site-url">gpters.org</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="category" data-category="personal" id="cat-personal">
+    <div class="category-header">
+      <span class="call-number">300</span>
+      <h2>개인</h2>
+    </div>
+
+    <div class="subcategory" data-subcat-id="personal-news">
+      <h3>시사</h3>
+      <div class="card-grid">
+        <a class="card" href="https://ebr.ebs.co.kr/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=ebr.ebs.co.kr&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">EBS비즈니스 리뷰</div>
+              <div class="site-url">ebr.ebs.co.kr</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+        <a class="card" href="https://www.ted.com/" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=ted.com&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">TED</div>
+              <div class="site-url">ted.com</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="subcategory" data-subcat-id="personal-self">
+      <h3>자기계발</h3>
+      <div class="card-grid">
+        <a class="card" href="https://sll.seoul.go.kr/main/MainView.do" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=sll.seoul.go.kr&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">서울시 평생학습포털</div>
+              <div class="site-url">sll.seoul.go.kr</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+        <a class="card" href="https://e-koreatech.step.or.kr/page/lms/?m1=home%25" target="_blank" rel="noopener noreferrer">
+          <div class="card-holes"><span></span><span></span></div>
+          <div class="card-body">
+            <img class="favicon" src="https://www.google.com/s2/favicons?domain=e-koreatech.step.or.kr&sz=64" alt="" loading="lazy">
+            <div class="card-text">
+              <div class="site-name">온라인 평생교육원 STEP</div>
+              <div class="site-url">e-koreatech.step.or.kr</div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="category" data-category="images" id="cat-images">
+    <div class="category-header">
+      <span class="call-number">700</span>
+      <h2>이미지 사이트 모음</h2>
+    </div>
+
+    <div class="card-grid">
+      <a class="card" href="https://pixabay.com/ko/" target="_blank" rel="noopener noreferrer">
+        <div class="card-holes"><span></span><span></span></div>
+        <div class="card-body">
+          <img class="favicon" src="https://www.google.com/s2/favicons?domain=pixabay.com&sz=64" alt="" loading="lazy">
+          <div class="card-text">
+            <div class="site-name">Pixabay</div>
+            <div class="site-url">pixabay.com</div>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="card" href="https://unsplash.com/ko" target="_blank" rel="noopener noreferrer">
+        <div class="card-holes"><span></span><span></span></div>
+        <div class="card-body">
+          <img class="favicon" src="https://www.google.com/s2/favicons?domain=unsplash.com&sz=64" alt="" loading="lazy">
+          <div class="card-text">
+            <div class="site-name">Unsplash</div>
+            <div class="site-url">unsplash.com</div>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="card" href="https://www.pexels.com/ko-kr/" target="_blank" rel="noopener noreferrer">
+        <div class="card-holes"><span></span><span></span></div>
+        <div class="card-body">
+          <img class="favicon" src="https://www.google.com/s2/favicons?domain=pexels.com&sz=64" alt="" loading="lazy">
+          <div class="card-text">
+            <div class="site-name">Pexels</div>
+            <div class="site-url">pexels.com</div>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="card" href="https://www.freepik.com/" target="_blank" rel="noopener noreferrer">
+        <div class="card-holes"><span></span><span></span></div>
+        <div class="card-body">
+          <img class="favicon" src="https://www.google.com/s2/favicons?domain=freepik.com&sz=64" alt="" loading="lazy">
+          <div class="card-text">
+            <div class="site-name">Freepik</div>
+            <div class="site-url">freepik.com</div>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="card" href="https://www.foodiesfeed.com/" target="_blank" rel="noopener noreferrer">
+        <div class="card-holes"><span></span><span></span></div>
+        <div class="card-body">
+          <img class="favicon" src="https://www.google.com/s2/favicons?domain=foodiesfeed.com&sz=64" alt="" loading="lazy">
+          <div class="card-text">
+            <div class="site-name">Foodiesfeed</div>
+            <div class="site-url">foodiesfeed.com</div>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>자료 서가 · Personal Bookmark Archive</footer>
+
+<button type="button" class="fab" id="openAddModal">
+  <span class="fab-icon" aria-hidden="true">+</span>
+  <span class="fab-label">사이트 추가</span>
+</button>
+
+<div class="modal-overlay" id="addModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <button type="button" class="modal-close" id="closeAddModal" aria-label="닫기">×</button>
+    <h2 id="addModalTitle">새 사이트 추가</h2>
+    <form id="addForm" novalidate>
+      <div class="field">
+        <label for="addCategory">대분류</label>
+        <select id="addCategory">
+          <option value="work">업무</option>
+          <option value="personal">개인</option>
+          <option value="images">이미지 사이트 모음</option>
+        </select>
+      </div>
+
+      <div class="field" id="subcatRow">
+        <label for="addSubcat">하위 카테고리</label>
+        <select id="addSubcat"></select>
+      </div>
+
+      <div class="field" id="newSubcatRow" hidden>
+        <label for="newSubcatName">새 하위 카테고리 이름</label>
+        <input type="text" id="newSubcatName" placeholder="예: 재테크">
+      </div>
+
+      <div class="field">
+        <label for="addName">사이트 이름</label>
+        <input type="text" id="addName" required placeholder="예: 잡코리아">
+      </div>
+
+      <div class="field">
+        <label for="addUrl">웹사이트 주소</label>
+        <input type="text" id="addUrl" required placeholder="https://example.com">
+        <p class="field-hint">https:// 를 생략해도 자동으로 붙습니다.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelAddModal">취소</button>
+        <button type="submit" class="btn btn-primary">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  var pills = document.querySelectorAll('.pill');
+  var sections = document.querySelectorAll('.category');
+  var searchInput = document.getElementById('siteSearch');
+  var searchClear = document.getElementById('searchClear');
+  var noResults = document.getElementById('noResults');
+
+  var currentFilter = 'all';
+
+  function cardMatches(card, query){
+    if(!query) return true;
+    var name = card.querySelector('.site-name').textContent.toLowerCase();
+    var url = card.querySelector('.site-url').textContent.toLowerCase();
+    var href = (card.getAttribute('href') || '').toLowerCase();
+    return name.indexOf(query) !== -1 || url.indexOf(query) !== -1 || href.indexOf(query) !== -1;
+  }
+
+  function render(){
+    var query = searchInput.value.trim().toLowerCase();
+    var anyVisible = false;
+
+    sections.forEach(function(section){
+      var cat = section.getAttribute('data-category');
+      var pillOk = (currentFilter === 'all') || (cat === currentFilter);
+      var sectionHasMatch = false;
+
+      var groups = section.querySelectorAll('.subcategory');
+      if(groups.length){
+        groups.forEach(function(group){
+          var groupHasMatch = false;
+          group.querySelectorAll('.card').forEach(function(card){
+            var ok = cardMatches(card, query);
+            card.hidden = !ok;
+            if(ok) groupHasMatch = true;
+          });
+          group.hidden = !groupHasMatch;
+          if(groupHasMatch) sectionHasMatch = true;
+        });
+      } else {
+        section.querySelectorAll('.card').forEach(function(card){
+          var ok = cardMatches(card, query);
+          card.hidden = !ok;
+          if(ok) sectionHasMatch = true;
+        });
+      }
+
+      var visible = pillOk && (query === '' || sectionHasMatch);
+      section.hidden = !visible;
+      if(visible) anyVisible = true;
+    });
+
+    noResults.classList.toggle('visible', !anyVisible);
+    searchClear.hidden = (query === '');
+  }
+
+  pills.forEach(function(pill){
+    pill.addEventListener('click', function(){
+      currentFilter = pill.getAttribute('data-filter');
+
+      pills.forEach(function(p){
+        p.classList.remove('active');
+        p.setAttribute('aria-pressed', 'false');
+      });
+      pill.classList.add('active');
+      pill.setAttribute('aria-pressed', 'true');
+
+      render();
+
+      sections.forEach(function(section){
+        if(!section.hidden){
+          section.classList.remove('fade-in');
+          void section.offsetWidth; // restart animation
+          section.classList.add('fade-in');
+        }
+      });
+    });
+  });
+
+  searchInput.addEventListener('input', render);
+  searchClear.addEventListener('click', function(){
+    searchInput.value = '';
+    render();
+    searchInput.focus();
+  });
+
+  /* ===================== 사이트 추가 / 삭제 ===================== */
+
+  var STORAGE_KEY = 'jaryoSeoga.linkArchive.v1';
+
+  var SUBCATS = {
+    work: [
+      { id:'work-job', label:'취업/이직' },
+      { id:'work-ai', label:'AI 개발 관련' }
+    ],
+    personal: [
+      { id:'personal-news', label:'시사' },
+      { id:'personal-self', label:'자기계발' }
+    ],
+    images: []
+  };
+
+  function loadStorage(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return { addedSites: [], deletedIds: [] };
+      var parsed = JSON.parse(raw);
+      return {
+        addedSites: Array.isArray(parsed.addedSites) ? parsed.addedSites : [],
+        deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : []
+      };
+    }catch(e){
+      console.warn('저장된 서가 데이터를 불러오지 못했습니다.', e);
+      return { addedSites: [], deletedIds: [] };
+    }
+  }
+
+  function saveStorage(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(storage));
+    }catch(e){
+      console.warn('이 브라우저에는 변경 사항을 저장할 수 없습니다. 새로고침하면 추가/삭제 내용이 사라질 수 있습니다.', e);
+    }
+  }
+
+  var storage = loadStorage();
+
+  function normalizeUrl(raw){
+    raw = (raw || '').trim();
+    if(!raw) return null;
+    if(!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+    try{
+      return new URL(raw);
+    }catch(e){
+      return null;
+    }
+  }
+
+  function buildCardElement(site){
+    var a = document.createElement('a');
+    a.className = 'card';
+    a.href = site.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.dataset.siteId = site.id;
+    a.dataset.custom = 'true';
+    a.innerHTML =
+      '<div class="card-holes"><span></span><span></span></div>' +
+      '<div class="card-body">' +
+        '<img class="favicon" alt="" loading="lazy">' +
+        '<div class="card-text">' +
+          '<div class="site-name"></div>' +
+          '<div class="site-url"></div>' +
+        '</div>' +
+        '<span class="arrow" aria-hidden="true">→</span>' +
+      '</div>' +
+      '<button type="button" class="card-delete" aria-label="사이트 삭제" title="삭제">×</button>';
+    a.querySelector('.favicon').src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(site.hostname) + '&sz=64';
+    a.querySelector('.site-name').textContent = site.name;
+    a.querySelector('.site-url').textContent = site.hostname;
+    return a;
+  }
+
+  function ensureSubcatContainer(section, category, subcatId, subcatLabel){
+    if(category === 'images'){
+      return section.querySelector(':scope > .card-grid');
+    }
+    var existing = section.querySelector('.subcategory[data-subcat-id="' + subcatId + '"]');
+    if(existing) return existing.querySelector('.card-grid');
+
+    var wrap = document.createElement('div');
+    wrap.className = 'subcategory';
+    wrap.setAttribute('data-subcat-id', subcatId);
+    var h3 = document.createElement('h3');
+    h3.textContent = subcatLabel || subcatId;
+    var grid = document.createElement('div');
+    grid.className = 'card-grid';
+    wrap.appendChild(h3);
+    wrap.appendChild(grid);
+    section.appendChild(wrap);
+    return grid;
+  }
+
+  function insertSite(site, flash){
+    var section = document.getElementById('cat-' + site.category);
+    if(!section) return;
+    var grid = ensureSubcatContainer(section, site.category, site.subcatId, site.subcatLabel);
+    if(!grid) return;
+    var card = buildCardElement(site);
+    grid.appendChild(card);
+    if(flash){
+      card.classList.add('just-added');
+      setTimeout(function(){ card.classList.remove('just-added'); }, 1700);
+    }
+  }
+
+  // 페이지 로드시: 기본 카드에 삭제 버튼/식별자 부여
+  document.querySelectorAll('.category .card').forEach(function(card){
+    if(card.dataset.siteId) return; // 이미 처리됨(방어적 체크)
+    card.dataset.siteId = card.getAttribute('href');
+    card.dataset.custom = 'false';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card-delete';
+    btn.setAttribute('aria-label', '사이트 삭제');
+    btn.title = '삭제';
+    btn.textContent = '×';
+    card.appendChild(btn);
+  });
+
+  // 이전에 삭제한 기본 사이트 반영
+  storage.deletedIds.forEach(function(id){
+    document.querySelectorAll('.card').forEach(function(card){
+      if(card.dataset.siteId === id) card.remove();
+    });
+  });
+
+  // 이전에 추가한 사이트 반영
+  storage.addedSites.forEach(function(site){
+    insertSite(site, false);
+  });
+
+  render();
+
+  // 카드 삭제 (이벤트 위임)
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.card-delete');
+    if(!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    var card = btn.closest('.card');
+    if(!card) return;
+    var name = card.querySelector('.site-name') ? card.querySelector('.site-name').textContent : '이 사이트';
+    if(!confirm('"' + name + '"을(를) 서가에서 삭제할까요?')) return;
+
+    var id = card.dataset.siteId;
+    var isCustom = card.dataset.custom === 'true';
+
+    if(isCustom){
+      storage.addedSites = storage.addedSites.filter(function(s){ return s.id !== id; });
+    } else if(storage.deletedIds.indexOf(id) === -1){
+      storage.deletedIds.push(id);
+    }
+    saveStorage();
+
+    card.remove();
+    render();
+  });
+
+  /* ---------- 추가 모달 ---------- */
+  var fab = document.getElementById('openAddModal');
+  var modal = document.getElementById('addModal');
+  var closeBtn = document.getElementById('closeAddModal');
+  var cancelBtn = document.getElementById('cancelAddModal');
+  var form = document.getElementById('addForm');
+  var categorySelect = document.getElementById('addCategory');
+  var subcatRow = document.getElementById('subcatRow');
+  var subcatSelect = document.getElementById('addSubcat');
+  var newSubcatRow = document.getElementById('newSubcatRow');
+  var newSubcatInput = document.getElementById('newSubcatName');
+  var nameInput = document.getElementById('addName');
+  var urlInput = document.getElementById('addUrl');
+
+  function refreshSubcatOptions(){
+    var category = categorySelect.value;
+
+    if(category === 'images'){
+      subcatRow.hidden = true;
+      newSubcatRow.hidden = true;
+      subcatSelect.innerHTML = '';
+      return;
+    }
+    subcatRow.hidden = false;
+
+    var options = SUBCATS[category].slice();
+
+    // 사용자가 이전에 만든 커스텀 하위 카테고리도 목록에 포함
+    var seen = {};
+    options.forEach(function(o){ seen[o.id] = true; });
+    storage.addedSites.forEach(function(s){
+      if(s.category === category && s.subcatId && !seen[s.subcatId]){
+        options.push({ id: s.subcatId, label: s.subcatLabel || s.subcatId });
+        seen[s.subcatId] = true;
+      }
+    });
+
+    subcatSelect.innerHTML = '';
+    options.forEach(function(o){
+      var opt = document.createElement('option');
+      opt.value = o.id;
+      opt.textContent = o.label;
+      subcatSelect.appendChild(opt);
+    });
+    var newOpt = document.createElement('option');
+    newOpt.value = '__new__';
+    newOpt.textContent = '+ 새 하위 카테고리 만들기';
+    subcatSelect.appendChild(newOpt);
+
+    newSubcatRow.hidden = (subcatSelect.value !== '__new__');
+  }
+
+  categorySelect.addEventListener('change', refreshSubcatOptions);
+  subcatSelect.addEventListener('change', function(){
+    newSubcatRow.hidden = (subcatSelect.value !== '__new__');
+  });
+
+  function openModal(){
+    refreshSubcatOptions();
+    modal.hidden = false;
+    setTimeout(function(){ categorySelect.focus(); }, 0);
+  }
+  function closeModal(){
+    modal.hidden = true;
+    form.reset();
+    newSubcatRow.hidden = true;
+    fab.focus();
+  }
+
+  fab.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){
+    if(e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    var category = categorySelect.value;
+    var name = nameInput.value.trim();
+    var parsedUrl = normalizeUrl(urlInput.value);
+
+    if(!name){
+      alert('사이트 이름을 입력해주세요.');
+      nameInput.focus();
+      return;
+    }
+    if(!parsedUrl){
+      alert('올바른 웹사이트 주소를 입력해주세요. (예: example.com)');
+      urlInput.focus();
+      return;
+    }
+
+    var subcatId = null;
+    var subcatLabel = null;
+    if(category !== 'images'){
+      if(subcatSelect.value === '__new__'){
+        subcatLabel = newSubcatInput.value.trim();
+        if(!subcatLabel){
+          alert('새 하위 카테고리 이름을 입력해주세요.');
+          newSubcatInput.focus();
+          return;
+        }
+        var slug = subcatLabel.replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+        subcatId = 'custom-' + (slug || 'sub') + '-' + Date.now();
+      } else {
+        subcatId = subcatSelect.value;
+        var opt = subcatSelect.options[subcatSelect.selectedIndex];
+        subcatLabel = opt ? opt.textContent : subcatId;
+      }
+    }
+
+    var site = {
+      id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      category: category,
+      subcatId: subcatId,
+      subcatLabel: subcatLabel,
+      name: name,
+      url: parsedUrl.href,
+      hostname: parsedUrl.hostname.replace(/^www\./, '')
+    };
+
+    storage.addedSites.push(site);
+    saveStorage();
+    insertSite(site, true);
+    closeModal();
+    render();
+  });
+})();
+</script>
+
+</body>
+</html>
